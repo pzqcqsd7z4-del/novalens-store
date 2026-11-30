@@ -44,7 +44,7 @@ class DatabaseSeeder extends Seeder {
    ['computadores','Monitor 24 polegadas Full HD','Monitor Full HD para estudo e trabalho.',119.90,8,'computadores'],
    ['computadores','Rato sem fios ergonómico','Rato para trabalho e utilização diária.',22.90,18,'computadores'],
   ];
-  $images={
+  $images=[
   'capa'=> "https://images.unsplash.com/photo-1771142061210-95e97225641e?auto=format&fit=crop&w=1200&q=85",
   'acessorios'=> "https://images.unsplash.com/photo-1706290134049-c5c72d24146a?auto=format&fit=crop&w=1200&q=85",
   'camaras'=> "https://images.unsplash.com/photo-1722842179143-7334f8ff6800?auto=format&fit=crop&w=1200&q=85",
@@ -53,7 +53,7 @@ class DatabaseSeeder extends Seeder {
   'carregamento'=> "https://images.unsplash.com/photo-1706290134049-c5c72d24146a?auto=format&fit=crop&w=1200&q=85",
   'armazenamento'=> "https://images.unsplash.com/photo-1705508216613-be1715a31212?auto=format&fit=crop&w=1200&q=85",
   'computadores'=> "https://images.unsplash.com/photo-1705508216613-be1715a31212?auto=format&fit=crop&w=1200&q=85"
-};
+  ];
   foreach($items as [$slug,$name,$description,$price,$stock,$image]){
    $product=Product::firstOrNew(['name'=>$name]);
    if(!$product->exists){
