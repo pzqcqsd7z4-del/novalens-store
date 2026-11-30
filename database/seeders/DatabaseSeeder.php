@@ -1,7 +1,8 @@
 <?php
-namespace Database\Seeders;
-use Illuminate\Database\Seeder;
-use App\Models\{Category,Product};
+namespace Database\\Seeders;
+use Illuminate\\Database\\Seeder;
+use App\\Models\\{Category,Product};
+
 class DatabaseSeeder extends Seeder {
  public function run():void {
   foreach ([
@@ -43,12 +44,26 @@ class DatabaseSeeder extends Seeder {
    ['computadores','Monitor 24 polegadas Full HD','Monitor Full HD para estudo e trabalho.',119.90,8,'computadores'],
    ['computadores','Rato sem fios ergonómico','Rato para trabalho e utilização diária.',22.90,18,'computadores'],
   ];
+  $images={
+  'capa'=> "https://images.unsplash.com/photo-1771142061210-95e97225641e?auto=format&fit=crop&w=1200&q=85",
+  'acessorios'=> "https://images.unsplash.com/photo-1706290134049-c5c72d24146a?auto=format&fit=crop&w=1200&q=85",
+  'camaras'=> "https://images.unsplash.com/photo-1722842179143-7334f8ff6800?auto=format&fit=crop&w=1200&q=85",
+  'audio'=> "https://images.unsplash.com/photo-1525825691042-e14d9042fc70?auto=format&fit=crop&w=1200&q=85",
+  'gaming'=> "https://images.unsplash.com/photo-1743862558324-64de6d680fbb?auto=format&fit=crop&w=1200&q=85",
+  'carregamento'=> "https://images.unsplash.com/photo-1706290134049-c5c72d24146a?auto=format&fit=crop&w=1200&q=85",
+  'armazenamento'=> "https://images.unsplash.com/photo-1705508216613-be1715a31212?auto=format&fit=crop&w=1200&q=85",
+  'computadores'=> "https://images.unsplash.com/photo-1705508216613-be1715a31212?auto=format&fit=crop&w=1200&q=85"
+};
   foreach($items as [$slug,$name,$description,$price,$stock,$image]){
-   Product::firstOrCreate(['name'=>$name],[
-    'category_id'=>Category::where('slug',$slug)->firstOrFail()->id,
-    'description'=>$description,'price'=>$price,'stock'=>$stock,
-    'image_url'=>'/images/'.$image.'.svg',
-   ]);
+   $product=Product::firstOrNew(['name'=>$name]);
+   if(!$product->exists){
+    $product->fill([
+     'category_id'=>Category::where('slug',$slug)->firstOrFail()->id,
+     'description'=>$description,'price'=>$price,'stock'=>$stock,
+    ]);
+   }
+   $product->image_url=$images[$image];
+   $product->save();
   }
  }
 }
