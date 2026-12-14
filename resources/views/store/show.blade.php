@@ -21,5 +21,11 @@
   <div class="mt-9 rounded-2xl bg-white border border-slate-100 p-5 space-y-4 text-sm"><div class="flex gap-3"><span class="font-bold text-danger">✓</span><span>Informação do produto sempre visível</span></div><div class="flex gap-3"><span class="font-bold text-danger">✓</span><span>Processo de encomenda simples e demonstrativo</span></div><div class="flex gap-3"><span class="font-bold text-danger">✓</span><span>Sem pagamentos reais neste projeto académico</span></div></div>
  </div>
 </div>
+@if($related->isNotEmpty())
+<section class="mt-14" aria-labelledby="related-title"><p class="text-danger uppercase tracking-[.22em] text-xs font-extrabold mb-2">Da mesma categoria</p><h2 id="related-title" class="font-display text-2xl md:text-3xl font-extrabold tracking-[-.04em] mb-6">Também te pode interessar.</h2>
+<div class="grid sm:grid-cols-3 gap-5">@foreach($related as $item)
+<a href="{{route('products.show',$item)}}" class="group bg-white rounded-[22px] border border-slate-100 overflow-hidden hover:shadow-soft transition-shadow"><div class="h-44 bg-[#f2f2f3] overflow-hidden">@if($item->image_url)<img src="{{$item->image_url}}" alt="{{$item->name}}" loading="lazy" class="product-image w-full h-full object-cover">@endif</div><div class="p-5"><h3 class="font-display font-extrabold">{{$item->name}}</h3><p class="font-display font-extrabold text-lg mt-2">{{number_format($item->price,2,',','.')}} €</p></div></a>
+@endforeach</div></section>
+@endif
 <section class="mt-14 rounded-[26px] bg-ink p-8 md:p-10 text-white flex flex-wrap items-center justify-between gap-5"><div><p class="text-flame text-xs uppercase tracking-widest font-extrabold">Continua a explorar</p><h2 class="font-display font-extrabold text-2xl mt-2">Há mais para descobrir.</h2></div><a href="{{route('home')}}" class="bg-flame text-ink rounded-xl font-extrabold px-6 py-3">Ver todos os produtos →</a></section>
 @endsection

@@ -1,6 +1,6 @@
 <?php
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\{StoreController,AuthController,CartController,CheckoutController,AdminProductController,AdminOrderController,RepairController,AdminRepairController};
+use App\Http\Controllers\{StoreController,AuthController,CartController,CheckoutController,AdminProductController,AdminOrderController,RepairController,AdminRepairController,AdminDashboardController};
 Route::get('/',[StoreController::class,'index'])->name('home');
 Route::get('/reparacoes',[RepairController::class,'index'])->name('repairs.index');
 Route::post('/reparacoes',[RepairController::class,'store'])->middleware('throttle:5,1')->name('repairs.store');
@@ -22,6 +22,7 @@ Route::middleware('auth')->group(function(){
   Route::get('/encomendas',[CheckoutController::class,'orders'])->name('orders.index');
 });
 Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(function(){
+  Route::get('/',AdminDashboardController::class)->name('dashboard');
   Route::get('reparacoes',[AdminRepairController::class,'index'])->name('repairs.index');
   Route::patch('reparacoes/{repair}',[AdminRepairController::class,'update'])->name('repairs.update');
   Route::resource('produtos',AdminProductController::class)->except(['show'])->parameters(['produtos'=>'product']);

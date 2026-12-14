@@ -40,8 +40,10 @@
  <div class="flex flex-wrap items-end justify-between gap-4 mb-6"><div><p class="text-danger uppercase tracking-[.22em] text-xs font-extrabold mb-2">A tua seleção</p><h2 class="font-display text-3xl md:text-4xl font-extrabold tracking-[-.04em]">Os nossos produtos<span class="text-danger">.</span></h2></div><p class="text-sm text-muted">{{$products->total()}} produto(s) encontrados</p></div>
  <form method="get" action="{{route('home')}}#colecao" class="bg-white rounded-[22px] p-4 border border-slate-100 mb-7 flex flex-col md:flex-row gap-3">
   <label class="sr-only" for="search">Pesquisar produtos</label>
-  <input id="search" name="q" value="{{request('q')}}" placeholder="Pesquisar pelo nome do produto..." class="field flex-1">
+  <input id="search" name="q" value="{{request('q')}}" placeholder="Pesquisar produtos..." maxlength="100" class="field flex-1">
   <label class="sr-only" for="category">Categoria</label><select id="category" name="categoria" class="field md:w-56"><option value="">Todas as categorias</option>@foreach($categories as $category)<option value="{{$category->slug}}" @selected(request('categoria')===$category->slug)>{{$category->name}}</option>@endforeach</select>
+  <label class="sr-only" for="sort">Ordenar</label><select id="sort" name="ordem" class="field md:w-52">@foreach($sorts as $value=>$label)<option value="{{$value}}" @selected($sort===$value)>{{$label}}</option>@endforeach</select>
+  <label class="flex items-center gap-2 text-sm font-semibold whitespace-nowrap px-1"><input type="checkbox" name="disponiveis" value="1" @checked(request()->boolean('disponiveis')) class="w-4 h-4 accent-orange-500"> Só disponíveis</label>
   <button class="btn-dark md:min-w-32">Pesquisar <span aria-hidden="true">→</span></button>
  </form>
  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">

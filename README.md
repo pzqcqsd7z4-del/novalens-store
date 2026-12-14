@@ -1,6 +1,6 @@
 # NovaLens Store
 
-Loja online escolar de **capas, acessórios e câmaras**, construída com Laravel 12, Blade, Tailwind CSS e SQLite.
+Loja online escolar de **capas, acessórios e câmaras**, construída com Laravel 12, Blade, Tailwind CSS e **MySQL/MariaDB** (SQLite continua disponível como alternativa).
 
 ## O que está implementado
 - Página inicial responsiva, pesquisa e filtro por categoria
@@ -13,8 +13,10 @@ Loja online escolar de **capas, acessórios e câmaras**, construída com Larave
 - Área reservada a administradores: CRUD de produtos e gestão do estado das encomendas
 - Testes funcionais e workflow do GitHub Actions
 
-## Instalação no Windows
-Requer **PHP 8.2+**, **Composer** e as extensões PHP `pdo_sqlite`, `mbstring`, `openssl` e `fileinfo`.
+## Instalação no Windows (MySQL)
+Requer **PHP 8.2+**, **Composer**, um servidor **MySQL 8 / MariaDB 10.4+** (por exemplo XAMPP, WAMP ou Laragon) e as extensões PHP `pdo_mysql`, `mbstring`, `openssl` e `fileinfo`.
+
+Antes de instalar, liga o MySQL (no XAMPP: botão **Start** em MySQL).
 
 1. Faz o clone do repositório:
    ```powershell
@@ -25,7 +27,17 @@ Requer **PHP 8.2+**, **Composer** e as extensões PHP `pdo_sqlite`, `mbstring`, 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\INSTALAR-WINDOWS.ps1
    ```
-   O script cria uma pasta irmã chamada `novalens-laravel` com uma instalação completa do Laravel e os ficheiros da loja.
+   O script cria uma pasta irmã chamada `novalens-laravel`, cria a base de dados `novalens` (utf8mb4) no MySQL, preenche o `.env` e cria as tabelas com os produtos de exemplo.
+
+   Opções úteis:
+   ```powershell
+   # MySQL com outro utilizador e palavra-passe (pedida de forma escondida)
+   powershell -ExecutionPolicy Bypass -File .\INSTALAR-WINDOWS.ps1 -DbUser novalens -PedirPassword
+   # Outro nome de base de dados ou porta
+   powershell -ExecutionPolicy Bypass -File .\INSTALAR-WINDOWS.ps1 -DbName loja -DbPort 3307
+   # Sem servidor MySQL: usar SQLite
+   powershell -ExecutionPolicy Bypass -File .\INSTALAR-WINDOWS.ps1 -BaseDados sqlite
+   ```
 3. Inicia o servidor:
    ```powershell
    cd ..\novalens-laravel
@@ -33,7 +45,18 @@ Requer **PHP 8.2+**, **Composer** e as extensões PHP `pdo_sqlite`, `mbstring`, 
    ```
 4. Visita **http://127.0.0.1:8000**.
 
-Para instalar em Linux, consulta `INSTALAR-LINUX.sh`.
+Para instalar em Linux, consulta `INSTALAR-LINUX.sh` (ex.: `DB_USER=root DB_PASSWORD=segredo ./INSTALAR-LINUX.sh`).
+
+## Ligar uma instalação existente ao MySQL
+Se já tens a pasta `novalens-laravel` (por exemplo com SQLite) e queres passar a usar MySQL, na pasta `novalens-laravel`:
+```powershell
+php database/mysql/configurar-mysql.php --host=127.0.0.1 --port=3306 --database=novalens --user=root --password=
+php artisan config:clear
+php artisan migrate --seed
+```
+O script testa a ligação, cria a base de dados se não existir e atualiza o `.env` (guarda uma cópia em `.env.bak`). Os dados do SQLite antigo não são copiados.
+
+Também podes criar a base de dados à mão no phpMyAdmin com `database/mysql/criar-base-dados.sql`. Em `database/mysql/consultas-uteis.sql` há consultas SQL para estudar os dados (vendas por mês, mais vendidos, stock baixo…).
 
 ## Tornar uma conta administradora
 Regista uma conta e no terminal da pasta `novalens-laravel` executa:
@@ -91,5 +114,18 @@ Na pasta `novalens-store`, executa:
 git pull
 powershell -ExecutionPolicy Bypass -File .\ATUALIZAR-LOJA.ps1
 ```
-Este script copia os ficheiros de aplicação e executa `php artisan migrate --force`, `php artisan db:seed --force` e `php artisan optimize:clear` na pasta `novalens-laravel`. Não apaga o ficheiro `.env` nem a base de dados SQLite existente. Antes de atualizar instalações com dados importantes, faz uma cópia de segurança da pasta `database` e do ficheiro `.env`.
+Este script copia os ficheiros de aplicação e executa `php artisan migrate --force`, `php artisan db:seed --force` e `php artisan optimize:clear` na pasta `novalens-laravel`. Não apaga o ficheiro `.env` nem os dados existentes (MySQL ou SQLite). Antes de atualizar instalações com dados importantes, faz uma cópia de segurança do `.env` e da base de dados (MySQL: phpMyAdmin → Exportar; SQLite: pasta `database`).
 Reinicia `php artisan serve` depois da atualização.
+
+## Novidades: MySQL, painel e encomendas
+- **Base de dados MySQL/MariaDB** por omissão, com instaladores que configuram tudo.
+- **Índices** para as consultas mais usadas (produtos por categoria, encomendas por cliente e por estado, reparações por estado).
+- **Regras na própria base de dados (CHECK)** no MySQL: preços e totais nunca negativos, quantidades maiores que zero e estados válidos. A migration verifica primeiro os dados existentes, não apaga nada e pode voltar a correr se parar a meio.
+- **Painel de administração** em `/admin`: vendas, encomendas pendentes, reparações em aberto, stock baixo, produtos mais vendidos e últimas encomendas, calculados com consultas agregadas.
+- **Cancelar uma encomenda devolve as unidades ao stock** (uma só vez, mesmo com dois cliques). Encomendas canceladas não podem ser reabertas.
+- **Filtros por estado** nas encomendas e reparações do painel.
+- **Pesquisa melhorada**: procura também na descrição, ordena por preço/nome/recentes e filtra só produtos disponíveis. Caracteres como `%` e `_` são pesquisados como texto.
+- **Produtos relacionados** na página de cada produto.
+- **Testes** novos e CI a correr em MySQL 8 e SQLite.
+
+Para atualizar uma loja que já tens em MySQL, faz primeiro uma cópia de segurança (phpMyAdmin → Exportar) e depois corre `ATUALIZAR-LOJA.ps1`.
