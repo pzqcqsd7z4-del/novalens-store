@@ -1,17 +1,49 @@
 # NovaLens Store
 
-Loja online escolar de **capas, acessórios e câmaras**, construída com Laravel 12, Blade, Tailwind CSS e **MySQL/MariaDB** (SQLite continua disponível como alternativa).
+Loja online escolar de **tecnologia, acessórios, gaming, áudio e reparações**, construída com **Laravel 12**, Blade, Tailwind CSS e **MySQL/MariaDB** (SQLite continua disponível como alternativa).
+
+> Projeto académico: as compras são demonstrativas e não há pagamentos reais.
 
 ## O que está implementado
-- Página inicial responsiva, pesquisa e filtro por categoria
-- Seis produtos de exemplo e imagens SVG locais
-- Página individual de produto
-- Registo, login e logout com limitação de tentativas de login
-- Carrinho de compras com atualização e remoção
-- Checkout demonstrativo com validação de stock e transação na base de dados
+**Loja (cliente)**
+- Página inicial responsiva com 32 produtos de exemplo em 8 categorias
+- Pesquisa por nome e descrição, filtro por categoria, ordenação (preço, nome, recentes) e filtro "só disponíveis"
+- Página de produto com produtos relacionados
+- Carrinho de compras (adicionar, alterar quantidade, remover)
+- Checkout demonstrativo com validação de stock numa transação da base de dados
 - Histórico de encomendas do cliente
-- Área reservada a administradores: CRUD de produtos e gestão do estado das encomendas
-- Testes funcionais e workflow do GitHub Actions
+- Pedidos de orçamento de reparação (ecrã, bateria, carregamento, diagnóstico)
+
+**Contas e segurança**
+- Registo e login com palavra-passe forte, limitação de tentativas e alteração de palavra-passe
+- Proteção CSRF, validação de dados e área de administração reservada
+
+**Administração (`/admin`)**
+- Painel com vendas, encomendas pendentes, reparações em aberto, stock baixo e produtos mais vendidos
+- CRUD de produtos
+- Gestão de encomendas com filtro por estado; cancelar uma encomenda devolve o stock
+- Gestão de pedidos de reparação com filtro por estado
+
+**Base de dados (MySQL)**
+- 6 tabelas da loja: `categories`, `products`, `orders`, `order_items`, `repair_requests` e `users`
+- Chaves estrangeiras, índices e regras CHECK (preços ≥ 0, quantidades > 0, estados válidos)
+- Scripts SQL em `database/mysql/`: criar a base de dados e consultas úteis
+
+**Qualidade**
+- 20 testes automáticos (`php artisan test`)
+- GitHub Actions corre os testes em MySQL 8 e em SQLite a cada envio
+
+## Estrutura do projeto
+| Pasta | Conteúdo |
+|---|---|
+| `app/Models` | Modelos Eloquent (Product, Category, Order, OrderItem, RepairRequest, User) |
+| `app/Http/Controllers` | Lógica da loja, carrinho, checkout, contas e administração |
+| `database/migrations` | Criação das tabelas, índices e regras |
+| `database/seeders` | Categorias e produtos de exemplo |
+| `database/mysql` | Scripts SQL e configuração do MySQL |
+| `resources/views` | Páginas Blade |
+| `routes/web.php` | Rotas da aplicação |
+| `tests/Feature` | Testes automáticos |
 
 ## Instalação no Windows (MySQL)
 Requer **PHP 8.2+**, **Composer**, um servidor **MySQL 8 / MariaDB 10.4+** (por exemplo XAMPP, WAMP ou Laragon) e as extensões PHP `pdo_mysql`, `mbstring`, `openssl` e `fileinfo`.
@@ -95,7 +127,7 @@ powershell -ExecutionPolicy Bypass -File .\CORRIGIR-PHP85.ps1
 O script cria uma cópia de segurança de `novalens-laravel/config/database.php`, substitui a constante por uma expressão compatível com PHP 8.2–8.5 e limpa a cache. Reinicia o servidor Laravel depois da correção.
 
 ## Novidades: catálogo completo e reparações
-O catálogo inclui **32 produtos de demonstração** em 8 categorias: capas, acessórios, câmaras, áudio, gaming, carregamento, armazenamento e computadores. As imagens são ilustrações locais e os preços são fictícios.
+O catálogo inclui **32 produtos de demonstração** em 8 categorias: capas, acessórios, câmaras, áudio, gaming, carregamento, armazenamento e computadores. As imagens são fotografias de exemplo e os preços são fictícios.
 
 A secção `/reparacoes` permite registar pedidos demonstrativos de orçamento para troca de ecrã, bateria, problemas de carregamento e diagnóstico. A área administrativa `/admin/reparacoes` permite ver pedidos e atualizar os estados. Não há reparações ou contactos reais automáticos.
 
